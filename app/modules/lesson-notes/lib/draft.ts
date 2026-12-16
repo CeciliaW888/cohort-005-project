@@ -5,6 +5,8 @@ export type NoteDraftInput = {
   savedBody: string | null;
   saving: boolean;
   error: string | undefined;
+  /** The draft as it was when last posted; the error belongs to that text. */
+  submitted: string | undefined;
 };
 
 export type NoteDraftStatus =
@@ -28,18 +30,27 @@ export function noteDraftState({
   savedBody,
   saving,
   error,
+  submitted,
 }: NoteDraftInput): NoteDraftState {
-  const length = draft.length;
+  // The server trims before it checks and stores, so the editor does too.
+  const body = draft.trim();
+  const length = body.length;
   const tooLong = length > MAX_NOTE_LENGTH;
-  const blank = draft.trim().length === 0;
-  const changed = draft !== (savedBody ?? "");
+  const blank = length === 0;
+  const changed = body !== (savedBody ?? "");
 
   return {
     length,
     max: MAX_NOTE_LENGTH,
     tooLong,
     canSave: !saving && !blank && !tooLong && changed,
-    status: statusOf({ saving, error, tooLong, changed, savedBody }),
+    status: statusOf({
+      saving,
+      error: submitted === draft ? error : undefined,
+      tooLong,
+      changed,
+      savedBody,
+    }),
   };
 }
 
