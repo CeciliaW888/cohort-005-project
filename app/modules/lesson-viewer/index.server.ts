@@ -1,6 +1,6 @@
 import { loadLesson as load } from "./lib/load.server";
 import { runLessonAction as act } from "./lib/act.server";
-import type { LessonParams } from "./lib/act.server";
+import type { LessonParams } from "./lib/params.server";
 
 /**
  * Everything the lesson page shows: a locked preview for someone who cannot

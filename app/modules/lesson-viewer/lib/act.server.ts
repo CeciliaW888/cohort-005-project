@@ -3,7 +3,6 @@ import { z } from "zod";
 import {
   coursePermissions,
   type Capability,
-  type CourseRef,
 } from "~/modules/permissions/course-permissions.server";
 import { db } from "~/db";
 import { quizzes } from "~/db/schema";
@@ -21,8 +20,7 @@ import { parseFormData } from "~/lib/validation";
 import { markLessonComplete } from "./progress.server";
 import { getCommentById } from "./thread.server";
 import { computeResult } from "./quiz.server";
-
-export type LessonParams = { slug: string; lessonId: string };
+import { lessonRef, type LessonParams } from "./params.server";
 
 const createCommentSchema = z.object({
   intent: z.literal("create-comment"),
@@ -51,14 +49,6 @@ const deleteCommentSchema = z.object({
   intent: z.literal("delete-comment"),
   commentId: z.coerce.number().int(),
 });
-
-/**
- * The course named by this route's slug, through this lesson. A lesson in
- * another course, or a malformed lesson id, counts as not found.
- */
-export function lessonRef(params: LessonParams): CourseRef {
-  return { slug: params.slug, lessonId: params.lessonId };
-}
 
 /**
  * What each action intent needs: comments, Bookmarks and Notes need view;

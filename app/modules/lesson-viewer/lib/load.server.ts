@@ -27,7 +27,7 @@ import {
   getQuizByLessonId,
   getQuizWithQuestions,
 } from "./quiz.server";
-import { lessonRef, type LessonParams } from "./act.server";
+import { lessonRef, type LessonParams } from "./params.server";
 
 export async function loadLesson({
   params,
