@@ -10,6 +10,20 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const migrationsFolder = path.resolve(__dirname, "../../drizzle");
 
+// Replaying every migration for each test is slow, so each test file migrates
+// one template database and then copies its bytes.
+let migratedSnapshot: Buffer | undefined;
+
+function getMigratedSnapshot() {
+  if (!migratedSnapshot) {
+    const template = new Database(":memory:");
+    migrate(drizzle(template, { schema }), { migrationsFolder });
+    migratedSnapshot = template.serialize();
+    template.close();
+  }
+  return migratedSnapshot;
+}
+
 /**
  * Creates a fresh in-memory SQLite database with all tables for testing.
  * Each call returns a new isolated database instance.
@@ -18,15 +32,10 @@ const migrationsFolder = path.resolve(__dirname, "../../drizzle");
  * test and production schemas are always in sync.
  */
 export function createTestDb() {
-  const sqlite = new Database(":memory:");
-  sqlite.pragma("journal_mode = WAL");
+  const sqlite = new Database(getMigratedSnapshot());
   sqlite.pragma("foreign_keys = ON");
 
-  const testDb = drizzle(sqlite, { schema });
-
-  migrate(testDb, { migrationsFolder });
-
-  return testDb;
+  return drizzle(sqlite, { schema });
 }
 
 export type TestDb = ReturnType<typeof createTestDb>;
