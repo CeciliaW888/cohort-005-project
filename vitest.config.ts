@@ -5,6 +5,8 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     globals: true,
+    // The default is one worker per CPU thread, which can use up a laptop's RAM.
+    maxWorkers: 4,
     exclude: [
       ...configDefaults.exclude,
       ".claude/**",
